@@ -68,6 +68,22 @@ export default function Page() {
               {t.label}
             </button>
           ))}
+
+          {/* 작업용 BGM 바로가기 (유튜브 새 탭) */}
+          <span
+            aria-hidden
+            className="w-px self-stretch my-1 bg-[var(--color-line)]"
+          />
+          <a
+            href="https://www.youtube.com/watch?v=6pUPGG7LLEc"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="작업할 때 듣는 BGM (YouTube 새 탭)"
+            className="tab-btn shrink-0"
+          >
+            <span>🎧</span>
+            BGM
+          </a>
         </div>
       </nav>
 
