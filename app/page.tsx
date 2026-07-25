@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import DailyQuote from "@/components/DailyQuote";
 import FinanceTicker from "@/components/FinanceTicker";
 import QuickAccess from "@/components/QuickAccess";
 import HomeOverview from "@/components/HomeOverview";
@@ -49,6 +50,9 @@ export default function Page() {
           📓 블로그 바로가기
         </a>
       </header>
+
+      {/* 오늘의 동기부여 문구 (하루 1회 자동 순환) */}
+      <DailyQuote />
 
       {/* 항상 보이는 상단 위젯 */}
       <FinanceTicker />
