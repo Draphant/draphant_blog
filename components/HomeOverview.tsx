@@ -7,7 +7,7 @@ type Task = { id: string; text: string; done: boolean };
 
 const DEFAULT_TASKS: Task[] = [
   { id: "t-default-1", text: "오늘 콘텐츠 1개 발행하기", done: false },
-  { id: "t-default-2", text: "내일 글감 1개 리서치 (용인 보도자료 확인)", done: false },
+  { id: "t-default-2", text: "이번 주 육아·요리 글감 1개 리서치", done: false },
   { id: "t-default-3", text: "이웃 댓글·공감 관리 15분", done: false },
 ];
 

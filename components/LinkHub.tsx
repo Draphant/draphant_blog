@@ -5,6 +5,8 @@ const ACCENT: Record<string, string> = {
   gold: "var(--color-gold)",
   blue: "var(--color-blue)",
   purple: "var(--color-purple)",
+  orange: "var(--color-cat-food)",
+  green: "var(--color-cat-exp)",
 };
 
 export default function LinkHub() {

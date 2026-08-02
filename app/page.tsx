@@ -29,16 +29,16 @@ export default function Page() {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[13px] font-semibold text-[var(--color-muted)]">
-            용인 사는 끼리씨의
+            요리하는 예비 아빠
           </p>
           <h1 className="text-[30px] sm:text-[34px] font-extrabold leading-none">
-            용인 <span className="brand-text">수집.zip</span>{" "}
+            끼리 아빠의 <span className="brand-text">육아·부엌</span>{" "}
             <span className="text-[var(--color-muted)] text-[17px] font-bold">
               콘텐츠 OS
             </span>
           </h1>
           <p className="text-[12.5px] text-[var(--color-muted)] mt-1.5">
-            글감 관리 · 초안 프롬프트 · 수익 트래킹 · 용인 링크 · 실시간 시세를 한곳에서
+            글감 관리 · 초안 프롬프트 · 수익 트래킹 · 육아·요리 링크 · 실시간 시세를 한곳에서
           </p>
         </div>
         <a
