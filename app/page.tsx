@@ -32,7 +32,7 @@ export default function Page() {
             요리하는 아빠
           </p>
           <h1 className="text-[30px] sm:text-[34px] font-extrabold leading-none">
-            끼리의 <span className="brand-text">부엌</span>{" "}
+            끼리의 <span className="brand-text">키친</span>{" "}
             <span className="text-[var(--color-muted)] text-[17px] font-bold">
               콘텐츠 OS
             </span>
