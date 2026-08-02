@@ -23,7 +23,7 @@ export const LINK_GROUPS: LinkGroup[] = [
     title: "육아·출산 정보",
     emoji: "👶",
     accent: "blue",
-    note: "예비 아빠 ~ 육아 · 정책·지원금 1차 소스",
+    note: "출산 준비부터 육아까지 · 정책·지원금 1차 소스",
     items: [
       { name: "정부24 (맘편한 임신·출산 원스톱)", url: "https://www.gov.kr/", desc: "출산 서비스 한 번에 신청", badge: "핵심" },
       { name: "복지로 (출산·양육 지원금 조회)", url: "https://www.bokjiro.go.kr/", desc: "받을 수 있는 지원금 확인" },

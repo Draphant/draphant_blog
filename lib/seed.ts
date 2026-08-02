@@ -9,11 +9,11 @@ const uid = (p: string) => `${p}-seed-${n++}`;
 export const PIPELINE_SEED: PipelineRow[] = [
   {
     id: uid("pl"),
-    title: "예비 아빠 출산 가방 준비물 리스트 (직접 싸본 것)",
+    title: "아빠가 직접 싼 출산 가방 준비물 리스트",
     status: "아이디어",
     category: "출산 준비",
     monetize: "쿠팡파트너스",
-    keyword: "예비아빠 출산준비물",
+    keyword: "아빠 출산준비물",
     publishDate: "",
     memo: "산모/아기/보호자용 나눠서, 실제로 챙긴 것 위주",
   },

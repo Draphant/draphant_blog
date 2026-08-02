@@ -29,10 +29,10 @@ export default function Page() {
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[13px] font-semibold text-[var(--color-muted)]">
-            요리하는 예비 아빠
+            요리하는 아빠
           </p>
           <h1 className="text-[30px] sm:text-[34px] font-extrabold leading-none">
-            끼리 아빠의 <span className="brand-text">육아·부엌</span>{" "}
+            끼리의 <span className="brand-text">부엌</span>{" "}
             <span className="text-[var(--color-muted)] text-[17px] font-bold">
               콘텐츠 OS
             </span>
