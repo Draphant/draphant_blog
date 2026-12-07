@@ -1,20 +1,21 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Currency,
   Holding,
-  parsePortfolioText,
   StockMarket,
   summarizePortfolio,
 } from "@/lib/portfolio";
 import { CAPTURED_HOLDINGS, PORTFOLIO_SNAPSHOT } from "@/lib/portfolio-data";
+import { applyLiveQuotes, LiveQuote } from "@/lib/portfolio-quotes";
 import { uid, useLocalRows } from "@/lib/storage";
 
 const MARKET_META: Record<StockMarket, { label: string; flag: string; color: string; currency: Currency }> = {
   KR: { label: "국내주식", flag: "🇰🇷", color: "#e6533f", currency: "KRW" },
   US: { label: "미국주식", flag: "🇺🇸", color: "#2463eb", currency: "USD" },
   JP: { label: "일본주식", flag: "🇯🇵", color: "#7c5ce7", currency: "JPY" },
+  CN: { label: "중국주식", flag: "🇨🇳", color: "#de2910", currency: "CNY" },
 };
 
 const POSITION_COLORS = ["#2463eb", "#e6533f", "#7c5ce7", "#12a594", "#e79b32", "#d4579b", "#55717c"];
@@ -33,24 +34,60 @@ function positionGradient(positions: ReturnType<typeof summarizePortfolio>["posi
 }
 
 export default function AssetDashboard() {
-  const { rows: holdings, setRows: setHoldings } = useLocalRows<Holding>(
+  const { rows: holdings, setRows: setHoldings, ready } = useLocalRows<Holding>(
     "akopapa.portfolio.capture-2026-12-08",
     CAPTURED_HOLDINGS
   );
-  const [importText, setImportText] = useState("");
   const [message, setMessage] = useState("");
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [updatedAt, setUpdatedAt] = useState<string | null>(null);
+  const initialRefreshDone = useRef(false);
   const summary = useMemo(() => summarizePortfolio(holdings), [holdings]);
 
-  const applyImport = () => {
-    const parsed = parsePortfolioText(importText);
-    if (!parsed.length) {
-      setMessage("형식을 확인해 주세요. 반영할 종목을 찾지 못했어요.");
-      return;
+  const refreshQuotes = useCallback(async () => {
+    if (!holdings.length || isRefreshing) return;
+    setIsRefreshing(true);
+    setMessage("현재가를 불러오는 중이에요.");
+    try {
+      const response = await fetch("/api/portfolio-quotes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        cache: "no-store",
+        body: JSON.stringify({
+          holdings: holdings.map(({ id, market, ticker, currency }) => ({
+            id,
+            market,
+            ticker,
+            currency,
+          })),
+        }),
+      });
+      if (!response.ok) throw new Error("시세 조회 실패");
+      const data = (await response.json()) as {
+        quotes: LiveQuote[];
+        failedIds: string[];
+        updatedAt: string;
+      };
+      setHoldings((rows) => applyLiveQuotes(rows, data.quotes));
+      setUpdatedAt(data.updatedAt);
+      setMessage(
+        data.failedIds.length
+          ? `${data.quotes.length}개 종목은 최신 시세로 갱신했고, ${data.failedIds.length}개 종목은 기존 값을 유지했어요.`
+          : `${data.quotes.length}개 종목의 현재가와 환율을 갱신했어요.`
+      );
+    } catch {
+      setMessage("현재가를 불러오지 못했어요. 잠시 후 다시 눌러 주세요.");
+    } finally {
+      setIsRefreshing(false);
     }
-    setHoldings(parsed.map((holding) => ({ ...holding, id: uid("stock") })));
-    setMessage(`${parsed.length}개 종목을 새 잔고로 반영했어요.`);
-    setImportText("");
-  };
+  }, [holdings, isRefreshing, setHoldings]);
+
+  useEffect(() => {
+    if (!ready || initialRefreshDone.current) return;
+    initialRefreshDone.current = true;
+    void refreshQuotes();
+  }, [ready, refreshQuotes]);
+
 
   const addHolding = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -84,12 +121,16 @@ export default function AssetDashboard() {
         <div>
           <span className="section-eyebrow">WEALTH · 한눈에 보는 자산</span>
           <h2>내 주식 자산 지도</h2>
-          <p>한국·미국·일본 주식을 같은 원화 기준으로 비교하고, 종목별 비중까지 확인합니다.</p>
+          <p>한국·미국·일본·중국 주식을 같은 원화 기준으로 비교하고, 종목별 비중까지 확인합니다.</p>
         </div>
         <div className="asset-total">
           <span>총 주식 평가금액</span>
           <strong>{money.format(summary.totalValueKrw)}원</strong>
-          <small>{holdings.length ? `${holdings.length}개 종목 · ${PORTFOLIO_SNAPSHOT.label}` : "잔고 캡처 반영 대기"}</small>
+          <small>{holdings.length ? `${holdings.length}개 종목 · 보유 수량 기준` : "잔고 캡처 반영 대기"}</small>
+          <button className="quote-refresh" type="button" onClick={() => void refreshQuotes()} disabled={isRefreshing || !holdings.length}>
+            {isRefreshing ? "현재가 갱신 중…" : "현재가 새로고침"}
+          </button>
+          <small>{updatedAt ? `${new Date(updatedAt).toLocaleString("ko-KR")} 갱신` : "화면을 열면 현재가가 자동 반영됩니다."}</small>
         </div>
       </section>
 
@@ -97,8 +138,10 @@ export default function AssetDashboard() {
         <div><span>주식 평가금액</span><b>{money.format(summary.totalValueKrw)}원</b></div>
         <div><span>국내 예수금</span><b>{money.format(PORTFOLIO_SNAPSHOT.domesticCashKrw)}원</b></div>
         <div><span>주식 + 예수금</span><b>{money.format(summary.totalValueKrw + PORTFOLIO_SNAPSHOT.domesticCashKrw)}원</b></div>
-        <small>평가금액과 비중은 제공된 증권사 캡처 값을 우선 반영합니다.</small>
+        <small>현재가와 환율이 조회된 종목은 실시간 데이터로 평가금액과 비중을 다시 계산합니다.</small>
       </section>
+
+      {message && <p className="quote-message" role="status">{message}</p>}
 
       <section className="market-grid" aria-label="국가별 주식 비중">
         {(Object.keys(MARKET_META) as StockMarket[]).map((market) => {
@@ -136,21 +179,6 @@ export default function AssetDashboard() {
           </div>
         </article>
 
-        <article className="card import-card">
-          <div className="section-heading">
-            <div><span className="section-eyebrow">SCREENSHOT → PORTFOLIO</span><h3>캡처 정리 데이터 반영</h3></div>
-          </div>
-          <p>내가 캡처에서 정리해 준 내용을 그대로 붙여넣으세요. 기존 잔고 전체를 새 데이터로 바꿉니다.</p>
-          <code>시장　종목　티커　수량　현재가　환율</code>
-          <textarea
-            className="field portfolio-import"
-            value={importText}
-            onChange={(event) => setImportText(event.target.value)}
-            placeholder={"US\t애플\tAAPL\t10\t210.5\t환율\nJP\t종목명\t티커\t수량\t현재가\t환율\nKR\t종목명\t티커\t수량\t현재가\t1"}
-          />
-          <button className="primary-action" type="button" onClick={applyImport}>새 잔고 전체 반영</button>
-          {message && <p className="form-message" role="status">{message}</p>}
-        </article>
       </section>
 
       <section className="card holdings-card">
@@ -186,7 +214,7 @@ export default function AssetDashboard() {
         <details className="manual-entry">
           <summary>종목 한 개 직접 추가하기</summary>
           <form onSubmit={addHolding}>
-            <label>시장<select className="field" name="market" defaultValue="KR"><option value="KR">국내 KR</option><option value="US">미국 US</option><option value="JP">일본 JP</option></select></label>
+            <label>시장<select className="field" name="market" defaultValue="KR"><option value="KR">국내 KR</option><option value="US">미국 US</option><option value="JP">일본 JP</option><option value="CN">중국 CN</option></select></label>
             <label>종목명<input className="field" name="name" required placeholder="종목명" /></label>
             <label>티커<input className="field" name="ticker" required placeholder="AAPL / 005930" /></label>
             <label>수량<input className="field" name="quantity" required type="number" min="0" step="any" /></label>

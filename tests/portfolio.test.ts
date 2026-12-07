@@ -1,9 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { holdingValueKrw, parsePortfolioText, summarizePortfolio } from "../lib/portfolio.ts";
+import { holdingValueKrw, summarizePortfolio } from "../lib/portfolio.ts";
 import { CAPTURED_HOLDINGS, PORTFOLIO_SNAPSHOT } from "../lib/portfolio-data.ts";
 
 const holdings = [
+  {
+    id: "cn-1",
+    market: "CN" as const,
+    name: "중국 예시 종목",
+    ticker: "CN",
+    quantity: 5,
+    currentPrice: 20,
+    currency: "CNY" as const,
+    exchangeRate: 200,
+  },
   {
     id: "kr-1",
     market: "KR" as const,
@@ -55,24 +65,14 @@ test("보유 수량·현재가·환율로 원화 평가금액을 계산한다", 
 test("전체 평가금액과 국가별·종목별 비중을 계산한다", () => {
   const summary = summarizePortfolio(holdings);
 
-  assert.equal(summary.totalValueKrw, 310000);
-  assert.deepEqual(summary.marketTotals, { KR: 100000, US: 200000, JP: 10000 });
-  assert.equal(summary.marketWeights.KR, 100000 / 310000 * 100);
-  assert.equal(summary.marketWeights.US, 200000 / 310000 * 100);
-  assert.equal(summary.marketWeights.JP, 10000 / 310000 * 100);
+  assert.equal(summary.totalValueKrw, 330000);
+  assert.deepEqual(summary.marketTotals, { KR: 100000, US: 200000, JP: 10000, CN: 20000 });
+  assert.equal(summary.marketWeights.KR, 100000 / 330000 * 100);
+  assert.equal(summary.marketWeights.US, 200000 / 330000 * 100);
+  assert.equal(summary.marketWeights.JP, 10000 / 330000 * 100);
+  assert.equal(summary.marketWeights.CN, 20000 / 330000 * 100);
   assert.equal(summary.positions[0].holding.ticker, "US");
-  assert.equal(summary.positions[0].weight, 200000 / 310000 * 100);
-});
-
-test("캡처에서 정리한 탭 또는 쉼표 구분 데이터를 종목 목록으로 변환한다", () => {
-  const result = parsePortfolioText(
-    "US\t애플\tAAPL\t2\t190\t1350\nJP,소니,6758,10,3000,9.2\nKR\t삼성전자\t005930\t3\t70000\t1"
-  );
-
-  assert.equal(result.length, 3);
-  assert.deepEqual(result.map((item) => item.currency), ["USD", "JPY", "KRW"]);
-  assert.equal(result[0].quantity, 2);
-  assert.equal(result[1].exchangeRate, 9.2);
+  assert.equal(summary.positions[0].weight, 200000 / 330000 * 100);
 });
 
 test("제공된 4장의 캡처 잔고를 국가별 수량과 평가금액으로 반영한다", () => {

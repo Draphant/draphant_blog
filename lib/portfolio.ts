@@ -1,5 +1,5 @@
-export type StockMarket = "KR" | "US" | "JP";
-export type Currency = "KRW" | "USD" | "JPY";
+export type StockMarket = "KR" | "US" | "JP" | "CN";
+export type Currency = "KRW" | "USD" | "JPY" | "CNY";
 
 export type Holding = {
   id: string;
@@ -18,47 +18,6 @@ export function holdingValueKrw(holding: Holding): number {
   return holding.valueKrwOverride ?? holding.quantity * holding.currentPrice * holding.exchangeRate;
 }
 
-const MARKET_CURRENCY: Record<StockMarket, Currency> = {
-  KR: "KRW",
-  US: "USD",
-  JP: "JPY",
-};
-
-export function parsePortfolioText(text: string): Holding[] {
-  return text
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean)
-    .map((line, index) => {
-      const [marketValue, name = "", ticker = "", quantityValue, priceValue, rateValue] =
-        line.split(/\t|,/).map((cell) => cell.trim());
-      const market = marketValue?.toUpperCase() as StockMarket;
-      const quantity = Number(quantityValue);
-      const currentPrice = Number(priceValue);
-      const exchangeRate = Number(rateValue);
-      if (
-        !(["KR", "US", "JP"] as string[]).includes(market) ||
-        !name ||
-        !ticker ||
-        !Number.isFinite(quantity) ||
-        !Number.isFinite(currentPrice) ||
-        !Number.isFinite(exchangeRate)
-      ) {
-        return null;
-      }
-      return {
-        id: `import-${index}-${ticker}`,
-        market,
-        name,
-        ticker,
-        quantity,
-        currentPrice,
-        currency: MARKET_CURRENCY[market],
-        exchangeRate,
-      } satisfies Holding;
-    })
-    .filter((holding): holding is Holding => holding !== null);
-}
 
 export type PortfolioPosition = {
   holding: Holding;
@@ -80,7 +39,7 @@ export function summarizePortfolio(holdings: Holding[]): PortfolioSummary {
     weight: 0,
   }));
   const totalValueKrw = positions.reduce((sum, position) => sum + position.valueKrw, 0);
-  const marketTotals: Record<StockMarket, number> = { KR: 0, US: 0, JP: 0 };
+  const marketTotals: Record<StockMarket, number> = { KR: 0, US: 0, JP: 0, CN: 0 };
 
   positions.forEach((position) => {
     marketTotals[position.holding.market] += position.valueKrw;
@@ -95,6 +54,7 @@ export function summarizePortfolio(holdings: Holding[]): PortfolioSummary {
       KR: totalValueKrw ? (marketTotals.KR / totalValueKrw) * 100 : 0,
       US: totalValueKrw ? (marketTotals.US / totalValueKrw) * 100 : 0,
       JP: totalValueKrw ? (marketTotals.JP / totalValueKrw) * 100 : 0,
+      CN: totalValueKrw ? (marketTotals.CN / totalValueKrw) * 100 : 0,
     },
     positions,
   };

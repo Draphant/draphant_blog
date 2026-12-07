@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import AssetDashboard from "@/components/AssetDashboard";
 import ContentPipeline from "@/components/ContentPipeline";
 import DailyQuote from "@/components/DailyQuote";
@@ -39,7 +39,7 @@ function OsHome({ onGoto }: { onGoto: (tab: string) => void }) {
         <article className="domain-card asset-domain">
           <div className="domain-topline"><span>◒</span><small>MY WEALTH</small></div>
           <div>
-            <span className="operator-label">한국 · 미국 · 일본</span>
+            <span className="operator-label">한국 · 미국 · 일본 · 중국</span>
             <h2>한눈에 보는<br />내 주식 자산</h2>
             <p>주식 잔고 캡처를 바탕으로 평가금액과 국가별·종목별 비중을 한 화면에 정리합니다.</p>
           </div>
@@ -71,11 +71,29 @@ function BlogWorkspace({ onGoto }: { onGoto: (tab: string) => void }) {
 
 export default function Page() {
   const [tab, setTab] = useState("home");
+  const gotoTab = (nextTab: string) => {
+    setTab(nextTab);
+    try {
+      localStorage.setItem("akopapa.active-tab", nextTab);
+    } catch {
+      /* 브라우저 저장소를 쓸 수 없으면 현재 화면 전환만 유지합니다. */
+    }
+  };
+
+  useEffect(() => {
+    try {
+      const savedTab = localStorage.getItem("akopapa.active-tab");
+      const validTabs = new Set(["home", "assets", ...BLOG_TABS.map((item) => item.id)]);
+      if (savedTab && validTabs.has(savedTab)) setTab(savedTab);
+    } catch {
+      /* 저장된 탭이 없으면 홈을 표시합니다. */
+    }
+  }, []);
 
   return (
     <main className="os-container">
       <header className="os-header">
-        <button className="brand-lockup" onClick={() => setTab("home")} aria-label="아코파파 개인 OS 홈">
+        <button className="brand-lockup" onClick={() => gotoTab("home")} aria-label="아코파파 개인 OS 홈">
           <span className="brand-symbol">K</span>
           <span><small>AKOPAPA PERSONAL</small><b>아코파파 개인 OS</b></span>
         </button>
@@ -83,20 +101,20 @@ export default function Page() {
       </header>
 
       <nav className="main-nav" aria-label="개인 OS 메뉴">
-        <button className="nav-home" data-active={tab === "home"} onClick={() => setTab("home")}><span>⌂</span> OS 홈</button>
+        <button className="nav-home" data-active={tab === "home"} onClick={() => gotoTab("home")}><span>⌂</span> OS 홈</button>
         <span className="nav-separator" />
         <span className="nav-group-label">아코파파 블로그</span>
         {BLOG_TABS.map((item) => (
-          <button key={item.id} data-active={item.id === tab} onClick={() => setTab(item.id)}><span>{item.emoji}</span>{item.label}</button>
+          <button key={item.id} data-active={item.id === tab} onClick={() => gotoTab(item.id)}><span>{item.emoji}</span>{item.label}</button>
         ))}
         <span className="nav-separator" />
-        <button className="nav-assets" data-active={tab === "assets"} onClick={() => setTab("assets")}><span>◒</span> 자산관리</button>
+        <button className="nav-assets" data-active={tab === "assets"} onClick={() => gotoTab("assets")}><span>◒</span> 자산관리</button>
         <a className="nav-bgm" href="https://www.youtube.com/watch?v=6pUPGG7LLEc" target="_blank" rel="noopener noreferrer" title="작업용 BGM">🎧</a>
       </nav>
 
       <div className="page-content">
-        {tab === "home" && <OsHome onGoto={setTab} />}
-        {tab === "blog" && <BlogWorkspace onGoto={setTab} />}
+        {tab === "home" && <OsHome onGoto={gotoTab} />}
+        {tab === "blog" && <BlogWorkspace onGoto={gotoTab} />}
         {tab === "pipeline" && <ContentPipeline />}
         {tab === "prompt" && <PromptStudio />}
         {tab === "revenue" && <RevenueTracker />}
