@@ -2,9 +2,9 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "요리하는 아빠 끼리의 키친 — 콘텐츠 OS",
+  title: "아코파파 개인 OS — 블로그 운영과 자산관리",
   description:
-    "요리하는 아빠의 육아·요리 블로그 콘텐츠와 수익화를 한곳에서. 글감 관리, 초안 프롬프트, 수익 트래커, 육아·요리·수익화 링크 허브, 실시간 시세.",
+    "아코파파의 블로그 운영과 한국·미국·일본·중국 주식 자산을 한눈에 관리하는 아코파파 개인 OS.",
   icons: {
     icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🍳%3C/text%3E%3C/svg%3E",
   },
