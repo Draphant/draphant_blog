@@ -1,116 +1,131 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import AssetDashboard from "@/components/AssetDashboard";
+import ContentPipeline from "@/components/ContentPipeline";
 import DailyQuote from "@/components/DailyQuote";
 import FinanceTicker from "@/components/FinanceTicker";
-import QuickAccess from "@/components/QuickAccess";
 import HomeOverview from "@/components/HomeOverview";
-import ContentPipeline from "@/components/ContentPipeline";
-import PromptStudio from "@/components/PromptStudio";
-import RevenueTracker from "@/components/RevenueTracker";
-import PerformanceTracker from "@/components/PerformanceTracker";
 import LinkHub from "@/components/LinkHub";
+import PerformanceTracker from "@/components/PerformanceTracker";
+import PromptStudio from "@/components/PromptStudio";
+import QuickAccess from "@/components/QuickAccess";
+import RevenueTracker from "@/components/RevenueTracker";
 
-const TABS = [
-  { id: "home", label: "홈", emoji: "🏠" },
-  { id: "pipeline", label: "콘텐츠 파이프라인", emoji: "📝" },
-  { id: "prompt", label: "프롬프트 스튜디오", emoji: "✨" },
+const BLOG_TABS = [
+  { id: "blog", label: "블로그 홈", emoji: "🍳" },
+  { id: "pipeline", label: "콘텐츠", emoji: "📝" },
+  { id: "prompt", label: "프롬프트", emoji: "✨" },
   { id: "revenue", label: "수익", emoji: "💰" },
-  { id: "performance", label: "성과·트래픽", emoji: "📊" },
-  { id: "links", label: "링크 허브", emoji: "🔗" },
+  { id: "performance", label: "성과", emoji: "📊" },
+  { id: "links", label: "링크", emoji: "🔗" },
 ];
+
+function OsHome({ onGoto }: { onGoto: (tab: string) => void }) {
+  return (
+    <div className="os-home">
+      <DailyQuote />
+      <section className="domain-intro">
+        <article className="domain-card blog-domain">
+          <div className="domain-topline"><span>🍳</span><small>BLOG WORKSPACE</small></div>
+          <div>
+            <span className="operator-label">운영자 · 아코파파</span>
+            <h2>아코파파의<br />블로그 운영실</h2>
+            <p>글감부터 발행, 성과와 수익까지 블로그를 꾸준히 운영하는 모든 흐름을 모았습니다.</p>
+          </div>
+          <button onClick={() => onGoto("blog")}>블로그 운영 시작하기 <span>→</span></button>
+        </article>
+
+        <article className="domain-card asset-domain">
+          <div className="domain-topline"><span>◒</span><small>MY WEALTH</small></div>
+          <div>
+            <span className="operator-label">한국 · 미국 · 일본 · 중국</span>
+            <h2>한눈에 보는<br />내 주식 자산</h2>
+            <p>주식 잔고 캡처를 바탕으로 평가금액과 국가별·종목별 비중을 한 화면에 정리합니다.</p>
+          </div>
+          <button onClick={() => onGoto("assets")}>자산 현황 확인하기 <span>→</span></button>
+        </article>
+      </section>
+      <section className="principle-strip">
+        <span>아코파파 개인 OS</span>
+        <p><b>기록하고, 운영하고, 쌓아가는 삶.</b> 블로그와 자산을 서로 섞지 않고 각자의 흐름으로 관리합니다.</p>
+      </section>
+    </div>
+  );
+}
+
+function BlogWorkspace({ onGoto }: { onGoto: (tab: string) => void }) {
+  return (
+    <div className="workspace-stack">
+      <section className="blog-owner-banner">
+        <div className="owner-mark">아</div>
+        <div><span>BLOG OPERATOR</span><h2>아코파파가 운영하는 블로그입니다</h2><p>아빠의 요리·육아 경험을 기록하고 콘텐츠로 성장시키는 공간</p></div>
+        <a href="https://blog.naver.com/draphant" target="_blank" rel="noopener noreferrer">네이버 블로그 ↗</a>
+      </section>
+      <DailyQuote />
+      <QuickAccess />
+      <HomeOverview onGoto={onGoto} />
+    </div>
+  );
+}
 
 export default function Page() {
   const [tab, setTab] = useState("home");
+  const gotoTab = (nextTab: string) => {
+    setTab(nextTab);
+    try {
+      localStorage.setItem("akopapa.active-tab", nextTab);
+    } catch {
+      /* 브라우저 저장소를 쓸 수 없으면 현재 화면 전환만 유지합니다. */
+    }
+  };
+
+  useEffect(() => {
+    try {
+      const savedTab = localStorage.getItem("akopapa.active-tab");
+      const validTabs = new Set(["home", "assets", ...BLOG_TABS.map((item) => item.id)]);
+      if (savedTab && validTabs.has(savedTab)) setTab(savedTab);
+    } catch {
+      /* 저장된 탭이 없으면 홈을 표시합니다. */
+    }
+  }, []);
 
   return (
-    <main className="max-w-[1120px] mx-auto px-4 sm:px-6 py-6 flex flex-col gap-5">
-      {/* 헤더 */}
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-[13px] font-semibold text-[var(--color-muted)]">
-            요리하는 아빠
-          </p>
-          <h1 className="text-[30px] sm:text-[34px] font-extrabold leading-none">
-            끼리의 <span className="brand-text">키친</span>{" "}
-            <span className="text-[var(--color-muted)] text-[17px] font-bold">
-              콘텐츠 OS
-            </span>
-          </h1>
-          <p className="text-[12.5px] text-[var(--color-muted)] mt-1.5">
-            글감 관리 · 초안 프롬프트 · 수익 트래킹 · 육아·요리 링크 · 실시간 시세를 한곳에서
-          </p>
-        </div>
-        <a
-          href="https://blog.naver.com/draphant"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="brand-gradient text-white text-[13px] font-bold px-4 py-2.5 rounded-xl hover:opacity-90 shadow-sm"
-        >
-          📓 블로그 바로가기
-        </a>
+    <main className="os-container">
+      <header className="os-header">
+        <button className="brand-lockup" onClick={() => gotoTab("home")} aria-label="아코파파 개인 OS 홈">
+          <span className="brand-symbol">K</span>
+          <span><small>AKOPAPA PERSONAL</small><b>아코파파 개인 OS</b></span>
+        </button>
+        <div className="header-owner"><span>OWNER</span><b>용끼리 · 아코파파</b></div>
       </header>
 
-      {/* 오늘의 동기부여 문구 (하루 1회 자동 순환) */}
-      <DailyQuote />
-
-      {/* 항상 보이는 상단 위젯 */}
-      <FinanceTicker />
-      <QuickAccess />
-
-      {/* 탭 네비 */}
-      <nav className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1 sticky top-0 z-10">
-        <div className="flex gap-1.5 card p-1.5 w-max">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              className="tab-btn"
-              data-active={t.id === tab}
-              onClick={() => setTab(t.id)}
-            >
-              <span>{t.emoji}</span>
-              {t.label}
-            </button>
-          ))}
-
-          {/* 작업용 BGM 바로가기 (유튜브 새 탭) */}
-          <span
-            aria-hidden
-            className="w-px self-stretch my-1 bg-[var(--color-line)]"
-          />
-          <a
-            href="https://www.youtube.com/watch?v=6pUPGG7LLEc"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="작업할 때 듣는 BGM (YouTube 새 탭)"
-            className="tab-btn shrink-0"
-          >
-            <span>🎧</span>
-            BGM
-          </a>
-        </div>
+      <nav className="main-nav" aria-label="개인 OS 메뉴">
+        <button className="nav-home" data-active={tab === "home"} onClick={() => gotoTab("home")}><span>⌂</span> OS 홈</button>
+        <span className="nav-separator" />
+        <span className="nav-group-label">아코파파 블로그</span>
+        {BLOG_TABS.map((item) => (
+          <button key={item.id} data-active={item.id === tab} onClick={() => gotoTab(item.id)}><span>{item.emoji}</span>{item.label}</button>
+        ))}
+        <span className="nav-separator" />
+        <button className="nav-assets" data-active={tab === "assets"} onClick={() => gotoTab("assets")}><span>◒</span> 자산관리</button>
+        <a className="nav-bgm" href="https://www.youtube.com/watch?v=6pUPGG7LLEc" target="_blank" rel="noopener noreferrer" title="작업용 BGM">🎧</a>
       </nav>
 
-      {/* 탭 콘텐츠 */}
-      <div>
-        {tab === "home" && <HomeOverview onGoto={setTab} />}
+      <div className="page-content">
+        {tab === "home" && <OsHome onGoto={gotoTab} />}
+        {tab === "blog" && <BlogWorkspace onGoto={gotoTab} />}
         {tab === "pipeline" && <ContentPipeline />}
         {tab === "prompt" && <PromptStudio />}
         {tab === "revenue" && <RevenueTracker />}
         {tab === "performance" && <PerformanceTracker />}
         {tab === "links" && <LinkHub />}
+        {tab === "assets" && <div className="workspace-stack"><FinanceTicker /><AssetDashboard /></div>}
       </div>
 
-      <footer className="text-center text-[11.5px] text-[var(--color-muted)] py-4">
-        끼리 블로그 OS · 데이터는 이 브라우저에 저장돼요 · 시세 출처: 네이버 금융 ·{" "}
-        <a
-          href="https://github.com/Draphant/draphant_blog"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="underline hover:text-[var(--color-teal-deep)]"
-        >
-          GitHub
-        </a>
+      <footer>
+        <b>아코파파 개인 OS</b><span>개인 데이터는 이 브라우저에 저장됩니다.</span>
+        <a href="https://github.com/Draphant/draphant_blog" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </footer>
     </main>
   );

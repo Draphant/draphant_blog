@@ -5,7 +5,7 @@ import { LinkGroup, LinkItem } from "./types";
 //  URL만 바꾸면 되니, 나중에 자유롭게 추가/수정하세요.
 // ─────────────────────────────────────────────────────────────
 export const QUICK_LINKS: (LinkItem & { emoji: string })[] = [
-  { emoji: "📓", name: "내 블로그", url: "https://blog.naver.com/draphant", desc: "끼리 아빠의 기록" },
+  { emoji: "📓", name: "내 블로그", url: "https://blog.naver.com/draphant", desc: "아코파파의 기록" },
   { emoji: "✍️", name: "블로그 글쓰기", url: "https://blog.naver.com/draphant?Redirect=Write", desc: "바로 새 글 작성" },
   { emoji: "📊", name: "크리에이터 어드바이저", url: "https://creator-advisor.naver.com/", desc: "내 블로그 통계·유입", badge: "통계" },
   { emoji: "🛒", name: "쿠팡 파트너스", url: "https://partners.coupang.com/", desc: "요리·가전·육아용품 커미션", badge: "수익" },
