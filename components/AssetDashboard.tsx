@@ -8,6 +8,7 @@ import {
   StockMarket,
   summarizePortfolio,
 } from "@/lib/portfolio";
+import { CAPTURED_HOLDINGS, PORTFOLIO_SNAPSHOT } from "@/lib/portfolio-data";
 import { uid, useLocalRows } from "@/lib/storage";
 
 const MARKET_META: Record<StockMarket, { label: string; flag: string; color: string; currency: Currency }> = {
@@ -32,7 +33,10 @@ function positionGradient(positions: ReturnType<typeof summarizePortfolio>["posi
 }
 
 export default function AssetDashboard() {
-  const { rows: holdings, setRows: setHoldings } = useLocalRows<Holding>("kkiri.portfolio", []);
+  const { rows: holdings, setRows: setHoldings } = useLocalRows<Holding>(
+    "akopapa.portfolio.capture-2026-12-08",
+    CAPTURED_HOLDINGS
+  );
   const [importText, setImportText] = useState("");
   const [message, setMessage] = useState("");
   const summary = useMemo(() => summarizePortfolio(holdings), [holdings]);
@@ -85,8 +89,15 @@ export default function AssetDashboard() {
         <div className="asset-total">
           <span>총 주식 평가금액</span>
           <strong>{money.format(summary.totalValueKrw)}원</strong>
-          <small>{holdings.length ? `${holdings.length}개 종목 기준` : "잔고 캡처 반영 대기"}</small>
+          <small>{holdings.length ? `${holdings.length}개 종목 · ${PORTFOLIO_SNAPSHOT.label}` : "잔고 캡처 반영 대기"}</small>
         </div>
+      </section>
+
+      <section className="snapshot-strip" aria-label="캡처 잔고 요약">
+        <div><span>주식 평가금액</span><b>{money.format(summary.totalValueKrw)}원</b></div>
+        <div><span>국내 예수금</span><b>{money.format(PORTFOLIO_SNAPSHOT.domesticCashKrw)}원</b></div>
+        <div><span>주식 + 예수금</span><b>{money.format(summary.totalValueKrw + PORTFOLIO_SNAPSHOT.domesticCashKrw)}원</b></div>
+        <small>평가금액과 비중은 제공된 증권사 캡처 값을 우선 반영합니다.</small>
       </section>
 
       <section className="market-grid" aria-label="국가별 주식 비중">
@@ -145,7 +156,10 @@ export default function AssetDashboard() {
       <section className="card holdings-card">
         <div className="section-heading">
           <div><span className="section-eyebrow">HOLDINGS</span><h3>보유 종목 상세</h3></div>
-          {holdings.length > 0 && <button className="text-action danger" onClick={() => setHoldings([])}>전체 삭제</button>}
+          <div className="holding-actions">
+            <button className="text-action" onClick={() => setHoldings(CAPTURED_HOLDINGS)}>캡처 잔고로 복원</button>
+            {holdings.length > 0 && <button className="text-action danger" onClick={() => setHoldings([])}>전체 삭제</button>}
+          </div>
         </div>
         {holdings.length ? (
           <div className="table-scroll">

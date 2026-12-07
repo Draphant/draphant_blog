@@ -180,7 +180,7 @@ a {
 }
 
 /* ─────────────────────────────────────────────
-   끼리의 개인 OS — 운영 영역과 자산 영역
+   아코파파 개인 OS — 운영 영역과 자산 영역
    ───────────────────────────────────────────── */
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
@@ -384,6 +384,21 @@ button { cursor: pointer; }
 .asset-total span, .asset-total small { display: block; color: #9eadd0; font-size: 11px; }
 .asset-total strong { display: block; margin: 5px 0; font-size: clamp(25px, 3vw, 38px); letter-spacing: -.05em; }
 
+.snapshot-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 15px 18px;
+  border: 1px solid #cdddfd;
+  border-radius: 16px;
+  background: #edf3ff;
+}
+.snapshot-strip div { display: flex; flex-direction: column; gap: 2px; }
+.snapshot-strip span, .snapshot-strip small { color: #5870a5; font-size: 10px; }
+.snapshot-strip b { color: #14285b; font-size: 14px; }
+.snapshot-strip small { max-width: 240px; line-height: 1.45; }
+
 .market-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .market-card { padding: 18px; border: 1px solid var(--color-line); border-radius: 17px; background: var(--color-surface); }
 .market-title { display: flex; align-items: center; gap: 7px; margin-bottom: 14px; font-size: 12px; }
@@ -425,6 +440,8 @@ button { cursor: pointer; }
 .market-pill[data-market="JP"] { background: #f1edff; color: #6242c7; }
 .row-delete, .text-action { border: 0; background: transparent; color: var(--color-muted); }
 .row-delete { font-size: 17px; }.danger:hover { color: var(--color-up); }
+.holding-actions { display: flex; align-items: center; gap: 8px; }
+.holding-actions .text-action { font-size: 10px; font-weight: 700; }
 .empty-state { display: flex; flex-direction: column; align-items: center; padding: 32px 15px; border: 1px dashed var(--color-line); border-radius: 14px; color: var(--color-muted); text-align: center; }
 .empty-state > span { margin-bottom: 7px; font-size: 29px; color: #7998d5; }
 .empty-state b { color: var(--color-ink); font-size: 13px; }
@@ -461,6 +478,8 @@ button { cursor: pointer; }
   .domain-card { min-height: 350px; padding: 24px; }
   .asset-total { padding-top: 18px; border-top: 1px solid rgba(255,255,255,.15); text-align: left; }
   .market-grid { grid-template-columns: 1fr; }
+  .snapshot-strip { grid-template-columns: 1fr 1fr; }
+  .snapshot-strip small { grid-column: 1 / -1; max-width: none; }
   .allocation-visual { grid-template-columns: 1fr; justify-items: center; }
   .allocation-legend { width: 100%; }
   .blog-owner-banner { grid-template-columns: auto 1fr; }
@@ -474,4 +493,6 @@ button { cursor: pointer; }
   .asset-hero, .allocation-card, .import-card, .holdings-card { padding: 18px; }
   .manual-entry form { grid-template-columns: 1fr; }
   .domain-card h2 { font-size: 34px; }
+  .snapshot-strip { grid-template-columns: 1fr; }
+  .snapshot-strip small { grid-column: auto; }
 }

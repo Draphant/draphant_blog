@@ -47,7 +47,7 @@ function OsHome({ onGoto }: { onGoto: (tab: string) => void }) {
         </article>
       </section>
       <section className="principle-strip">
-        <span>끼리의 개인 OS</span>
+        <span>아코파파 개인 OS</span>
         <p><b>기록하고, 운영하고, 쌓아가는 삶.</b> 블로그와 자산을 서로 섞지 않고 각자의 흐름으로 관리합니다.</p>
       </section>
     </div>
@@ -75,9 +75,9 @@ export default function Page() {
   return (
     <main className="os-container">
       <header className="os-header">
-        <button className="brand-lockup" onClick={() => setTab("home")} aria-label="끼리의 개인 OS 홈">
+        <button className="brand-lockup" onClick={() => setTab("home")} aria-label="아코파파 개인 OS 홈">
           <span className="brand-symbol">K</span>
-          <span><small>KKIRI PERSONAL</small><b>끼리의 개인 OS</b></span>
+          <span><small>AKOPAPA PERSONAL</small><b>아코파파 개인 OS</b></span>
         </button>
         <div className="header-owner"><span>OWNER</span><b>용끼리 · 아코파파</b></div>
       </header>
@@ -106,7 +106,7 @@ export default function Page() {
       </div>
 
       <footer>
-        <b>끼리의 개인 OS</b><span>개인 데이터는 이 브라우저에 저장됩니다.</span>
+        <b>아코파파 개인 OS</b><span>개인 데이터는 이 브라우저에 저장됩니다.</span>
         <a href="https://github.com/Draphant/draphant_blog" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </footer>
     </main>

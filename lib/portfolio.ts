@@ -10,10 +10,12 @@ export type Holding = {
   currentPrice: number;
   currency: Currency;
   exchangeRate: number;
+  /** 증권사 캡처가 수수료·환산 방식 등으로 단순 곱과 다를 때 쓰는 원화 평가금액 */
+  valueKrwOverride?: number;
 };
 
 export function holdingValueKrw(holding: Holding): number {
-  return holding.quantity * holding.currentPrice * holding.exchangeRate;
+  return holding.valueKrwOverride ?? holding.quantity * holding.currentPrice * holding.exchangeRate;
 }
 
 const MARKET_CURRENCY: Record<StockMarket, Currency> = {

@@ -1,9 +1,9 @@
 {
-  "name": "kkiri-personal-os",
+  "name": "akopapa-personal-os",
   "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "끼리의 개인 OS — 아코파파 블로그 운영 & 자산관리",
+  "description": "아코파파 개인 OS — 블로그 운영 & 자산관리",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

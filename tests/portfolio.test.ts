@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { holdingValueKrw, parsePortfolioText, summarizePortfolio } from "../lib/portfolio.ts";
+import { CAPTURED_HOLDINGS, PORTFOLIO_SNAPSHOT } from "../lib/portfolio-data.ts";
 
 const holdings = [
   {
@@ -72,4 +73,24 @@ test("캡처에서 정리한 탭 또는 쉼표 구분 데이터를 종목 목록
   assert.deepEqual(result.map((item) => item.currency), ["USD", "JPY", "KRW"]);
   assert.equal(result[0].quantity, 2);
   assert.equal(result[1].exchangeRate, 9.2);
+});
+
+test("제공된 4장의 캡처 잔고를 국가별 수량과 평가금액으로 반영한다", () => {
+  const summary = summarizePortfolio(CAPTURED_HOLDINGS);
+
+  assert.equal(CAPTURED_HOLDINGS.length, 17);
+  assert.deepEqual(
+    Object.fromEntries(
+      (["KR", "US", "JP"] as const).map((market) => [
+        market,
+        CAPTURED_HOLDINGS.filter((holding) => holding.market === market).length,
+      ])
+    ),
+    { KR: 9, US: 7, JP: 1 }
+  );
+  assert.equal(Math.round(summary.marketTotals.KR), 76_116_680);
+  assert.equal(Math.round(summary.marketTotals.US), 37_925_732);
+  assert.equal(Math.round(summary.marketTotals.JP), 3_012_498);
+  assert.equal(Math.round(summary.totalValueKrw), 117_054_910);
+  assert.equal(PORTFOLIO_SNAPSHOT.domesticCashKrw, 91_049);
 });
